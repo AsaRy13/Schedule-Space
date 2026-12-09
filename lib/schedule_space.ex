@@ -9,11 +9,18 @@ defmodule ScheduleSpace do
   alias ScheduleSpace.Infrastructure.TaskStore
   alias ScheduleSpace.Optimizer.Scheduler
   alias ScheduleSpace.Stats.TaskStats
+  alias ScheduleSpace.Calender.Calender
 
-  def new, do: %TaskStore{}
+  def new do
+    %TaskStore{}
+  end
 
   def add_task(%TaskStore{} = store, attrs) do
     TaskStore.add_task(store, attrs)
+  end
+
+  def readd_task(%TaskStore{} = store, id) do
+    TaskStore.readd_task(store, id)
   end
 
   def list_tasks(%TaskStore{} = store), do: TaskStore.list_tasks(store)
@@ -27,4 +34,20 @@ defmodule ScheduleSpace do
   end
 
   def stats(%TaskStore{} = store), do: TaskStats.summarize(list_tasks(store))
+
+  def cal_new() do
+    %Calender{}
+  end
+
+  def cal_start_time(%Calender{} = calender, hours24, minutes) do
+    Calender.start_time(calender, hours24, minutes)
+  end
+
+  def cal_add_event(%Calender{} = calender, %TaskStore{} = store, id) do
+    Calender.add_event(calender, store, id)
+  end
+
+  def cal_list_events(%Calender{} = calender) do
+    Calender.list_events(calender)
+  end
 end

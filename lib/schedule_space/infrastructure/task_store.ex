@@ -15,6 +15,19 @@ defmodule ScheduleSpace.Infrastructure.TaskStore do
     end
   end
 
+  def readd_task(%__MODULE__{} = store, id) do
+    case Map.fetch(store.tasks, id) do
+      :error ->
+        {:error, :task_not_found}
+
+      {:ok, task} ->
+        updated_task = %{task | status: :pending}
+        updated_store = %{store | tasks: Map.put(store.tasks, id, updated_task)}
+
+      {:ok, updated_store, updated_task}
+    end
+  end
+
   def list_tasks(%__MODULE__{} = store) do
     store.tasks
     |> Map.values()
@@ -27,11 +40,19 @@ defmodule ScheduleSpace.Infrastructure.TaskStore do
       :error ->
         {:error, :task_not_found}
 
-      {:ok, %{status: :completed}} ->
-        {:error, :task_already_completed}
-
       {:ok, task} ->
-        updated_task = %{task | status: :completed, actual_minutes: actual_minutes}
+        minutes_sum = task.minutes_sum + actual_minutes
+        completion_count = task.completion_count + 1
+        average_minutes = minutes_sum / completion_count
+        updated_task = %{
+          task
+          | status: :completed,
+            actual_minutes: actual_minutes,
+            minutes_sum: minutes_sum,
+            completion_count: completion_count,
+            average_minutes: average_minutes,
+            estimated_minutes: average_minutes
+          }
         ratio = actual_minutes / task.estimated_minutes
         {count, ratio_sum} = Map.get(store.feedback_by_complexity, task.complexity, {0, 0.0})
 

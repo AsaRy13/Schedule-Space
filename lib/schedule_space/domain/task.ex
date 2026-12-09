@@ -6,6 +6,11 @@ defmodule ScheduleSpace.Domain.Task do
     :estimated_minutes,
     :complexity,
     :actual_minutes,
+    :average_minutes,
+    :start_time,
+    :end_time,
+    minutes_sum: 0,
+    completion_count: 0,
     status: :pending
   ]
 

@@ -43,3 +43,12 @@ ScheduleSpace.stats(store)
 
 The store is immutable, so use the updated store returned by `add_task/2` and
 `record_feedback/3` for subsequent operations.
+
+You can also add tasks from a previously created task store to a calender:
+```elixir
+calender = ScheduleSpace.cal_new()
+
+{:ok, calender} = ScheduleSpace.cal_start_time(calender, 14, 56)
+{:ok, calender, store, _task} = ScheduleSpace.cal_add_event(calender, store, task.id)
+ScheduleSpace.cal_list_events()
+```
